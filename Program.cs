@@ -26,16 +26,23 @@ void Refresh() => label.Text =
     (_, "weapon_awp" or "weapon_scar20" or "weapon_g3sg1") => (1.0, 2),   // heavy snipers / autos
     ("SniperRifle", _) => (1.0, 1),
     ("Shotgun", _) => (1.0, 2),
-    ("Machine Gun", _) => (0.9, 1),
-    ("Rifle", _) => (0.7, 1),
-    ("SubmachineGun", _) => (0.45, 1),
-    ("Pistol", "weapon_deagle" or "weapon_revolver") => (0.7, 1),
-    ("Pistol", _) => (0.3, 1),
-    _ => (0.6, 1),
+    ("Machine Gun", _) => (1.0, 1),
+    ("Rifle", _) => (0.95, 1),
+    ("SubmachineGun", _) => (0.8, 1),
+    ("Pistol", "weapon_deagle" or "weapon_revolver") => (1.0, 1),
+    ("Pistol", _) => (0.6, 1),
+    _ => (0.85, 1),
 };
+
+// Safety: never send pulses faster than ~15/sec, so a full-auto spray can't hammer the motor.
+const long MinGapMs = 65;
+long lastPulseTick = 0;
 
 bool Pulse(ushort w, double intensity = 1.0, int count = 1)
 {
+    long now = Environment.TickCount64;
+    if (now - lastPulseTick < MinGapMs) return false;
+    lastPulseTick = now;
     try
     {
         bool r = InputHapticsManager.GetForCurrentThread().TrySendHapticWaveformForPlayCount(w, 0, intensity, count, TimeSpan.Zero);

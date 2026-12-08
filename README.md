@@ -25,15 +25,15 @@ CS2's official [Game State Integration](https://developer.valvesoftware.com/wiki
 
 | Weapon class | Strength | Pulses |
 |---|---|---|
-| Pistols | 30% | 1 |
-| Deagle / R8 | 70% | 1 |
-| SMGs | 45% | 1 |
-| Rifles | 70% | 1 |
-| Machine guns | 90% | 1 |
+| Pistols | 60% | 1 |
+| Deagle / R8 | 100% | 1 |
+| SMGs | 80% | 1 |
+| Rifles | 95% | 1 |
+| Machine guns | 100% | 1 |
 | Shotguns | 100% | 2 |
 | AWP / auto-snipers | 100% | 2 |
 
-Taking damage gives a lighter pulse (`--no-hurt` to disable). Tweak values in the `Strength` function in `Program.cs`.
+Pulses are rate-limited to about 15 per second so a full-auto spray never hammers the motor. Taking damage gives a lighter pulse (`--no-hurt` to disable). Tweak values in the `Strength` function in `Program.cs`.
 
 ## Known limitations
 - MX Master 4 only (the API is device-agnostic, but this is the only mouse tested).
