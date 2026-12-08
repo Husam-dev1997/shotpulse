@@ -47,7 +47,7 @@ dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile
 ```
 
 ## Contributing / support
-See [CONTRIBUTING.md](CONTRIBUTING.md). Bugs and ideas welcome via Issues. If you enjoy it and want to chip in, there is an optional sponsor link on the repo page; the project is free either way. MIT licensed.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Bugs and ideas welcome via Issues. If you enjoy it and want to chip in, you can [sponsor the project on GitHub](https://github.com/sponsors/Husam-dev1997); it is free either way. MIT licensed.
 
 ---
 *ShotPulse is an unofficial fan project, not affiliated with, endorsed by, or sponsored by Valve Corporation or Logitech. Counter-Strike, CS2, Steam, Logitech and MX Master are trademarks of their respective owners. It uses only Valve's Game State Integration and Microsoft's Windows haptics API, gives no competitive advantage, and is provided "as is" without warranty. Use at your own risk and check the rules of any league or server you play on.*
