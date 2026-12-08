@@ -35,10 +35,13 @@ CS2's official [Game State Integration](https://developer.valvesoftware.com/wiki
 
 Pulses are queued and paced to about 15 per second (so a full-auto spray never hammers the motor and no shot is dropped), and retried if Windows refuses one. Taking damage gives a lighter pulse (`--no-hurt` to disable). Tweak values in the `Strength` function in `Program.cs`.
 
+## Settings
+Click the badge (or open the window) for: run in background (badge), start with Windows, quit when CS2 closes, damage pulses, and a copy-paste Steam launch option (`"path\ShotPulse.exe" %command%`) that starts ShotPulse with CS2 and closes it when the game exits. Settings are saved in `%APPDATA%\ShotPulse\settings.json`.
+
 ## Known limitations
 - MX Master 4 only (the API is device-agnostic, but this is the only mouse tested).
 - Pulses can fail while the mouse is idle; you're clicking when you shoot, so this rarely matters.
-- Haptics only work from an app with a window, hence the small status window.
+- Windows only delivers haptics to an app with a window that is on screen, so ShotPulse can't run fully hidden. "Run in background" shrinks it to a tiny always-on-top badge. It needs windowed or borderless-fullscreen CS2 (not exclusive fullscreen).
 - Strength is per weapon class, not per individual gun; distinct waveform patterns per gun are an idea, not a feature.
 
 ## Build
