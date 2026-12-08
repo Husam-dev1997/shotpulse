@@ -9,16 +9,17 @@ ShotPulse makes your mouse buzz when you fire: a light tap for a pistol, a solid
 ## Requirements
 - Windows 11 with the March 2026 (or later) update
 - Logitech MX Master 4 with current firmware (update via Logi Options+)
-- [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
 - Counter-Strike 2 on Steam
 
 Window-snap haptics should already work on your mouse. If they don't, ShotPulse won't either.
 
 ## Install
-1. Download `ShotPulse.zip` from [Releases](../../releases) and extract it.
-2. Right-click `install-config.ps1` -> **Run with PowerShell** (copies one config file into your CS2 `cfg` folder; `-Remove` undoes it).
-3. Restart CS2.
-4. Run `Cs2Haptics.exe` and leave its small window open while you play.
+**Easiest (installer, no admin needed):**
+1. Download `ShotPulse-Setup-x.y.z.exe` from [Releases](../../releases) and run it. It installs for your user only, needs nothing else installed, and can set up the CS2 config and start-with-Windows for you.
+2. Windows SmartScreen may say "unknown publisher" because the installer is not code-signed (it is a free hobby project). Click **More info > Run anyway**, or build it yourself from source.
+3. Start ShotPulse (it can also start by itself, see Settings) and play CS2. If CS2 was open during install, restart it once.
+
+**Portable:** download `ShotPulse-vx.y.z-portable.zip`, extract it, run `install-config.ps1` once, restart CS2, run `ShotPulse.exe`. Needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ## How it works
 CS2's official [Game State Integration](https://developer.valvesoftware.com/wiki/Counter-Strike:_Global_Offensive_Game_State_Integration) sends JSON to `127.0.0.1:3000`. A drop in your active weapon's `ammo_clip` is treated as a shot and sent to the Windows 11 haptics API (`Windows.Devices.Haptics`). Everything stays on your PC.
@@ -47,6 +48,7 @@ Click the badge (or open the window) for: run in background (badge), start with 
 ## Build
 ```powershell
 dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true
+# installer: needs Inno Setup 6, see .github/workflows/release.yml
 ```
 
 ## Contributing / support

@@ -9,7 +9,7 @@
 ### Install / upgrade
 1. Download `ShotPulse-vX.Y.Z.zip`, extract it.
 2. Run `install-config.ps1` (only needed on first install or if the config changed).
-3. Restart CS2 if the config changed, then run `Cs2Haptics.exe`.
+3. Restart CS2 if the config changed, then run `ShotPulse.exe`.
 
 Requires Windows 11 (March 2026+ update), MX Master 4 with current firmware, and the .NET 10 Desktop Runtime.
 

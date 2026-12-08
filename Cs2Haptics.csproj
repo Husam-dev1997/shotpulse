@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <AssemblyName>ShotPulse</AssemblyName>
+    <Version>0.1.2</Version>
     <UseWindowsForms>true</UseWindowsForms>
     <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
     <WindowsSdkPackageVersion>10.0.28000.87</WindowsSdkPackageVersion>

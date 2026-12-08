@@ -2,6 +2,7 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -11,14 +12,46 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '10.0.x' }
-      - run: dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o out
-      - name: Package
+
+      - name: Version
+        id: v
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart('v') } else { "0.0.0-dev" }
+          "ver=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Publish portable (needs .NET 10 Desktop Runtime)
+        run: dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o out-portable
+
+      - name: Publish installer payload (self-contained, no prerequisites)
+        run: dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o out-setup
+
+      - name: Package portable zip
         shell: pwsh
         run: |
           New-Item -ItemType Directory pkg | Out-Null
-          Copy-Item out/Cs2Haptics.exe, install-config.ps1, gamestate_integration_haptics.cfg, README.md, LICENSE pkg/
-          Compress-Archive pkg/* "ShotPulse-${{ github.ref_name }}.zip"
-      - uses: softprops/action-gh-release@v2
+          Copy-Item out-portable/ShotPulse.exe, install-config.ps1, gamestate_integration_haptics.cfg, README.md, LICENSE pkg/
+          Compress-Archive pkg/* "ShotPulse-v${{ steps.v.outputs.ver }}-portable.zip"
+
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DAppVersion=${{ steps.v.outputs.ver }}" "/DPayloadDir=..\out-setup" installer\ShotPulse.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+
+      - uses: actions/upload-artifact@v4
         with:
-          files: ShotPulse-${{ github.ref_name }}.zip
+          name: ShotPulse-build
+          path: |
+            installer-out/*.exe
+            ShotPulse-v*-portable.zip
+
+      - uses: softprops/action-gh-release@v2
+        if: github.ref_type == 'tag'
+        with:
+          files: |
+            installer-out/ShotPulse-Setup-${{ steps.v.outputs.ver }}.exe
+            ShotPulse-v${{ steps.v.outputs.ver }}-portable.zip
           generate_release_notes: true

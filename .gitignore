@@ -1,2 +1,6 @@
 bin/
 obj/
+out-portable/
+out-setup/
+installer-out/
+pkg/

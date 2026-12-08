@@ -16,9 +16,10 @@ Feel your shots. Weapon-aware haptic feedback for Counter-Strike 2 on the Logite
 - **Tweakable**: strengths live in one small function; open source under MIT.
 
 ## Download
-Latest release zip. Needs Windows 11 (March 2026+ update), an MX Master 4 with current firmware, and the .NET 10 Desktop Runtime.
-1. Extract, run `install-config.ps1`, restart CS2, run `Cs2Haptics.exe`.
-Uninstall: `install-config.ps1 -Remove`, then delete the folder.
+**Installer (recommended):** `ShotPulse-Setup.exe` from the latest release. Installs for your user only (no admin), nothing else needed. Windows may show an "unknown publisher" warning because it isn't code-signed; click More info > Run anyway.
+**Portable:** zip + `install-config.ps1` (needs the .NET 10 Desktop Runtime).
+Needs Windows 11 (March 2026+ update) and an MX Master 4 with current firmware.
+Uninstall: Settings > Apps > ShotPulse (the installer also removes the CS2 config it added).
 
 ## FAQ
 **Is this a cheat? Will I get VAC banned?**
