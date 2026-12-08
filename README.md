@@ -1,20 +1,53 @@
-# CS2 Haptics
+# ShotPulse
 
-Makes shots in Counter-Strike 2 vibrate a Logitech MX Master 4 (haptic mouse).
+**Feel your shots.** Weapon-aware haptic feedback for Counter-Strike 2 on the Logitech MX Master 4.
 
-## How it works
-- CS2's official Game State Integration (VAC-safe) POSTs JSON to `http://127.0.0.1:3000/`.
-- A drop in the active weapon's `ammo_clip` = a shot -> haptic pulse via the Windows 11 haptics API
-  (`Windows.Devices.Haptics.InputHapticsManager`). Strength scales with weapon type (see `Strength` in `Program.cs`).
-- Taking damage sends a lighter pulse (`--no-hurt` disables it).
-- The haptics API only works from a thread with a window, so the app shows a small status window. Keep it open.
+ShotPulse makes your mouse buzz when you fire: a light tap for a pistol, a solid thump for a rifle, a double hit for an AWP or shotgun. It is purely for immersion. It reads no game memory, changes no game files beyond one config, and gives **no competitive advantage** (no aim assist, no recoil control, no automation, no information you don't already have).
+
+> Unofficial fan project. Not affiliated with or endorsed by Valve or Logitech. See [Legal](docs/LEGAL.md).
 
 ## Requirements
-Windows 11 with the March 2026+ update, MX Master 4 with current firmware (Logi Options+), .NET 10 SDK.
+- Windows 11 with the March 2026 (or later) update
+- Logitech MX Master 4 with current firmware (update via Logi Options+)
+- [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
+- Counter-Strike 2 on Steam
 
-## Setup
-1. Copy `gamestate_integration_haptics.cfg` to `<Steam>\steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg\`.
-2. Restart CS2 (it reads GSI configs at launch).
-3. `dotnet run` in this folder, then play.
+Window-snap haptics should already work on your mouse. If they don't, ShotPulse won't either.
 
-Pulses can fail while the mouse is idle; shooting means you're clicking, so this is not noticeable in-game.
+## Install
+1. Download `ShotPulse.zip` from [Releases](../../releases) and extract it.
+2. Right-click `install-config.ps1` -> **Run with PowerShell** (copies one config file into your CS2 `cfg` folder; `-Remove` undoes it).
+3. Restart CS2.
+4. Run `Cs2Haptics.exe` and leave its small window open while you play.
+
+## How it works
+CS2's official [Game State Integration](https://developer.valvesoftware.com/wiki/Counter-Strike:_Global_Offensive_Game_State_Integration) sends JSON to `127.0.0.1:3000`. A drop in your active weapon's `ammo_clip` is treated as a shot and sent to the Windows 11 haptics API (`Windows.Devices.Haptics`). Everything stays on your PC.
+
+| Weapon class | Strength | Pulses |
+|---|---|---|
+| Pistols | 30% | 1 |
+| Deagle / R8 | 70% | 1 |
+| SMGs | 45% | 1 |
+| Rifles | 70% | 1 |
+| Machine guns | 90% | 1 |
+| Shotguns | 100% | 2 |
+| AWP / auto-snipers | 100% | 2 |
+
+Taking damage gives a lighter pulse (`--no-hurt` to disable). Tweak values in the `Strength` function in `Program.cs`.
+
+## Known limitations
+- MX Master 4 only (the API is device-agnostic, but this is the only mouse tested).
+- Pulses can fail while the mouse is idle; you're clicking when you shoot, so this rarely matters.
+- Haptics only work from an app with a window, hence the small status window.
+- Strength is per weapon class, not per individual gun; distinct waveform patterns per gun are an idea, not a feature.
+
+## Build
+```powershell
+dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true
+```
+
+## Contributing / support
+See [CONTRIBUTING.md](CONTRIBUTING.md). Bugs and ideas welcome via Issues. If you enjoy it and want to chip in, there is an optional sponsor link on the repo page; the project is free either way. MIT licensed.
+
+---
+*ShotPulse is an unofficial fan project, not affiliated with, endorsed by, or sponsored by Valve Corporation or Logitech. Counter-Strike, CS2, Steam, Logitech and MX Master are trademarks of their respective owners. It uses only Valve's Game State Integration and Microsoft's Windows haptics API, gives no competitive advantage, and is provided "as is" without warranty. Use at your own risk and check the rules of any league or server you play on.*

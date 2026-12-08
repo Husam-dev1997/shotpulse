@@ -1,0 +1,36 @@
+name: Bug report
+description: Something isn't working
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened?, description: What did you expect instead? }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: ShotPulse version }
+    validations: { required: true }
+  - type: input
+    id: mouse
+    attributes: { label: Mouse + firmware, placeholder: "MX Master 4, firmware x.y.z" }
+    validations: { required: true }
+  - type: input
+    id: windows
+    attributes: { label: Windows version, placeholder: "Windows 11 26200" }
+    validations: { required: true }
+  - type: dropdown
+    id: snap
+    attributes:
+      label: Do you feel haptics when snapping/moving a window?
+      options: ["Yes", "No", "Haven't tried"]
+    validations: { required: true }
+  - type: textarea
+    id: status
+    attributes: { label: What does the status window say?, description: "Paste the text (Last event / Shots / Pulses delivered)" }
+  - type: checkboxes
+    id: cfg
+    attributes:
+      label: Checked
+      options:
+        - label: I restarted CS2 after installing the config
+        - label: Only one gamestate_integration_*.cfg points at port 3000

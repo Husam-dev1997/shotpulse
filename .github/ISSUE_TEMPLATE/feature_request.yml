@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest an idea
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes: { value: "Reminder: ShotPulse is immersion-only. Requests for anything that gives a gameplay advantage will be declined." }
+  - type: textarea
+    id: idea
+    attributes: { label: What would you like to feel or see? }
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes: { label: Why would it improve immersion? }
+  - type: checkboxes
+    id: fair
+    attributes:
+      label: Fair play
+      options:
+        - label: This gives no competitive advantage
+          required: true
