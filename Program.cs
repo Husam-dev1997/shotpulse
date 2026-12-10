@@ -45,9 +45,12 @@ if (!isFirst)
 
 var settings = Settings.Load();
 if (noHurtArg) settings.HurtFeedback = false;
-bool exiting = false;
+bool exiting = false, badgeMode = false;
 
 // ---- state ----
+var tray = new NotifyIcon { Icon = System.Drawing.SystemIcons.Application, Text = AppName, Visible = true };
+var pump = new System.Windows.Forms.Timer { Interval = 10 };
+var watch = new System.Windows.Forms.Timer { Interval = 1000 };
 var queue = new List<(ushort w, double intensity, int count, int tries)>();
 int shots = 0, hurts = 0, okCount = 0, badCount = 0; string lastEvent = "waiting for CS2..."; bool cs2Running = false, cs2Seen = false;
 var shotWave = KnownSimpleHapticsControllerWaveforms.Step;   // gun shot
@@ -100,7 +103,9 @@ copyBtn.Click += (_, _) => { try { Clipboard.SetText(steamOption); } catch { } }
 var testBtn = new Button { Text = "Test pulse", AutoSize = true };
 var hideBtn = new Button { Text = "Shrink to badge", AutoSize = true };
 hideBtn.Click += (_, _) => SetBadge(true);
-buttons.Controls.AddRange(new Control[] { copyBtn, testBtn, hideBtn });
+var quitBtn = new Button { Text = "Quit ShotPulse", AutoSize = true };
+quitBtn.Click += (_, _) => Quit();
+buttons.Controls.AddRange(new Control[] { copyBtn, testBtn, hideBtn, quitBtn });
 panel.Controls.Add(buttons);
 form.Controls.Add(panel);
 
@@ -108,27 +113,36 @@ form.Controls.Add(panel);
 // So "background" mode is a tiny always-on-top badge instead of a hidden window. Click it to expand.
 void SetBadge(bool on)
 {
-    panel.Visible = !on; badge.Visible = on;
+    badgeMode = on; panel.Visible = !on; badge.Visible = on;
     if (on) { form.FormBorderStyle = FormBorderStyle.FixedSingle; form.MaximizeBox = false; form.ClientSize = new System.Drawing.Size(140, 28); }
     else { form.FormBorderStyle = FormBorderStyle.Sizable; form.MaximizeBox = true; form.Size = new System.Drawing.Size(420, 460); }
     form.TopMost = true; form.Show();
 }
 
-var tray = new NotifyIcon { Icon = System.Drawing.SystemIcons.Application, Text = AppName, Visible = true };
 var menu = new ContextMenuStrip();
 menu.Items.Add("Open ShotPulse", null, (_, _) => ShowForm());
 menu.Items.Add("Test pulse", null, (_, _) => Pulse(shotWave, 1.0, 1));
-menu.Items.Add("Exit", null, (_, _) => Quit());
+menu.Items.Add("Quit ShotPulse", null, (_, _) => Quit());
 tray.ContextMenuStrip = menu;
+form.ContextMenuStrip = menu; badge.ContextMenuStrip = menu;   // right-click the window or badge for Open / Test / Quit
+new ToolTip().SetToolTip(badge, "Click: open settings   Right-click: menu   X: quit");
 tray.DoubleClick += (_, _) => ShowForm();
 
 void ShowForm() { SetBadge(false); form.WindowState = FormWindowState.Normal; form.Activate(); }
-void Quit() { exiting = true; tray.Visible = false; Application.Exit(); }
+void Quit()
+{
+    if (exiting) return;
+    exiting = true;
+    try { tray.Visible = false; tray.Dispose(); } catch { }
+    try { pump.Stop(); watch.Stop(); } catch { }
+    Application.Exit();
+}
 
+// X button: in background mode the expanded window shrinks to the badge; everywhere else (normal mode, or X on the badge) it quits.
 form.FormClosing += (_, e) =>
 {
-    if (!exiting && e.CloseReason == CloseReason.UserClosing && settings.RunInBackground) { e.Cancel = true; SetBadge(true); }
-    else { exiting = true; tray.Visible = false; }
+    if (!exiting && e.CloseReason == CloseReason.UserClosing && settings.RunInBackground && !badgeMode) { e.Cancel = true; SetBadge(true); }
+    else Quit();
 };
 
 // ---- haptics ----
@@ -178,11 +192,9 @@ void OnUi(Action a) { if (form.IsHandleCreated) form.BeginInvoke(() => { a(); if
 
 testBtn.Click += (_, _) => Pulse(shotWave, 1.0, 1);
 
-var pump = new System.Windows.Forms.Timer { Interval = 10 };
 pump.Tick += (_, _) => Pump();
 
 // Watch CS2 once a second (for the status line, "quit when CS2 closes", and the Steam wrapper).
-var watch = new System.Windows.Forms.Timer { Interval = 1000 };
 watch.Tick += (_, _) =>
 {
     cs2Running = Process.GetProcessesByName("cs2").Length > 0;

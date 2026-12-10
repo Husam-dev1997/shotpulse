@@ -28,10 +28,6 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.26100
 UninstallDisplayIcon={app}\ShotPulse.exe
 LicenseFile=..\LICENSE
-; Offer to close a running ShotPulse (it holds this mutex).
-AppMutex=ShotPulse.Cs2Haptics
-CloseApplications=yes
-RestartApplications=no
 
 [Tasks]
 Name: "installcfg"; Description: "Set up the CS2 integration (copies one config file into your CS2 folder)"; GroupDescription: "CS2:"
@@ -58,6 +54,28 @@ Filename: "{app}\ShotPulse.exe"; Description: "Launch ShotPulse now"; Flags: now
 [Code]
 var
   CfgDir: string;
+
+// Close any running ShotPulse (also the old Cs2Haptics.exe name) so install, upgrade and uninstall never get stuck.
+procedure StopApp;
+var
+  R: Integer;
+begin
+  Exec(ExpandConstant('{sys}	askkill.exe'), '/F /IM ShotPulse.exe', '', SW_HIDE, ewWaitUntilTerminated, R);
+  Exec(ExpandConstant('{sys}	askkill.exe'), '/F /IM Cs2Haptics.exe', '', SW_HIDE, ewWaitUntilTerminated, R);
+  Sleep(500);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  StopApp;
+  Result := '';
+end;
+
+function InitializeUninstall: Boolean;
+begin
+  StopApp;
+  Result := True;
+end;
 
 function TryLibrary(Lib: string): Boolean;
 var
