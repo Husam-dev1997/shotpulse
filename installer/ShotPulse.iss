@@ -60,8 +60,8 @@ procedure StopApp;
 var
   R: Integer;
 begin
-  Exec(ExpandConstant('{sys}	askkill.exe'), '/F /IM ShotPulse.exe', '', SW_HIDE, ewWaitUntilTerminated, R);
-  Exec(ExpandConstant('{sys}	askkill.exe'), '/F /IM Cs2Haptics.exe', '', SW_HIDE, ewWaitUntilTerminated, R);
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM ShotPulse.exe', '', SW_HIDE, ewWaitUntilTerminated, R);
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM Cs2Haptics.exe', '', SW_HIDE, ewWaitUntilTerminated, R);
   Sleep(500);
 end;
 
